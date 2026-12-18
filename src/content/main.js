@@ -23,7 +23,7 @@
   function pageContext(){return G.parseContext(location.href,document.title);}
   function eligibleFrame(){return iframe?.isConnected&&!iframe.hasAttribute('srcdoc')&&iframe.src===frameURL;}
   function trace(stage){host.dataset.gheEvent=stage;host.dataset.gheConnection=connected?'connected':'awaiting-hello';host.dataset.gheFrameConnected=String(Boolean(iframe?.isConnected));host.dataset.gheSrcEqual=String(Boolean(iframe&&iframe.src===frameURL));host.dataset.gheHasSrcdoc=String(Boolean(iframe?.hasAttribute('srcdoc')));host.dataset.gheRequestId=requestId;}
-  function post(message){if(connected&&eligibleFrame()){if(message.type==='PING')trace('probe');iframe.contentWindow?.postMessage(message,`chrome-extension://${chrome.runtime.id}`);}}
+  function post(message){if(connected&&eligibleFrame()){if(message.type==='PING')trace('probe');iframe.contentWindow?.postMessage(message,chrome.runtime.getURL('').slice(0,-1));}}
   function pageSnapshot(){const current=pageContext();return {context:current,pageData:G.collectPageData?.(document,current)||{}};}
   function sendContext(){if(!connected||!eligibleFrame())return;post({source:'ghe-host',type:'CONTEXT',url:context?.url||location.href,title:context?.title||document.title,theme:theme(),pageData:pageSnapshot().pageData});}
   function close(){open=false;clearTimeout(loadingTimer);loadingTimer=null;requestId='';pendingCommands=false;panelStatus.hidden=true;if(iframe)iframe.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.setAttribute('aria-label','Open GitHub Enhancer');launcher.focus();trace('closed');}
@@ -60,8 +60,8 @@
     else if(event.key==='Escape'&&open){close();}
   });
   window.addEventListener('message',event=>{
-    if(event.data?.source==='ghe-panel'&&['HELLO','READY','CLOSE'].includes(event.data.type)){host.dataset.gheLastReceived=event.data.type;host.dataset.gheRejected=!eligibleFrame()?'eligible':event.source!==iframe.contentWindow?'source':event.origin!==`chrome-extension://${chrome.runtime.id}`?'origin':event.data.type==='READY'&&event.data.requestId!==requestId?'request':'';}
-    if(!eligibleFrame()||event.source!==iframe.contentWindow||event.origin!==`chrome-extension://${chrome.runtime.id}`||event.data?.source!=='ghe-panel')return;
+    if(event.data?.source==='ghe-panel'&&['HELLO','READY','CLOSE'].includes(event.data.type)){host.dataset.gheLastReceived=event.data.type;host.dataset.gheRejected=!eligibleFrame()?'eligible':event.source!==iframe.contentWindow?'source':event.origin!==chrome.runtime.getURL('').slice(0,-1)?'origin':event.data.type==='READY'&&event.data.requestId!==requestId?'request':'';}
+    if(!eligibleFrame()||event.source!==iframe.contentWindow||event.origin!==chrome.runtime.getURL('').slice(0,-1)||event.data?.source!=='ghe-panel')return;
     if(event.data.type==='HELLO'){connected=true;trace('hello');if(open&&requestId)post({source:'ghe-host',type:'PING',requestId});}
     else if(event.data.type==='REQUEST_CONTEXT')sendContext();
     else if(event.data.type==='PAGE_ACTION'&&connected){const ok=G.applyPageAction?.(document,event.data.action)||false;post({source:'ghe-host',type:'ACTION_RESULT',requestId:event.data.requestId,ok});}
