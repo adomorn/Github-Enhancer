@@ -3,6 +3,11 @@
   "name": "GitHub Enhancer",
   "version": "3.0.0",
   "minimum_chrome_version": "120",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "github-enhancer@adomorn.github.io"
+    }
+  },
   "description": "Private PR review tools, source-linked code excerpts and workspaces for GitHub. Local storage. No tokens required.",
   "permissions": [
     "storage",

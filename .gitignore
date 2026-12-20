@@ -36,3 +36,6 @@ docs/store-release-draft.md
 docs/research/*
 !docs/research/competitors.md
 !docs/research/technical-audit.md
+
+# Extension.js local session state
+.extension-js
